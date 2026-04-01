@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bloglar</title>
+<link rel="icon" type="image/x-icon" href="https://icons8.ru/icon/daq62PiOqI4H/journal">
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c8401a;
+    --accent2: #2b5278;
+    --muted: #8a8278;
+    --border: #d4cec3;
+    --card-bg: #faf7f2;
+    --shadow: 0 4px 24px rgba(15,14,13,0.10);
+    --radius: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--accent); }
+
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    font-size: 0.875rem;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(200,64,26,0.25);
+  }
+  .btn-primary:hover { background: #a8340f; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(200,64,26,0.35); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--cream); color: var(--ink); }
+  .btn-danger { background: #fdf1ef; color: var(--accent); border: 1.5px solid #f5c9c0; }
+  .btn-danger:hover { background: var(--accent); color: #fff; }
+  .btn-edit { background: #eef2f8; color: var(--accent2); border: 1.5px solid #c5d3e8; }
+  .btn-edit:hover { background: var(--accent2); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: clamp(3rem, 8vw, 6rem) clamp(1.5rem, 5vw, 4rem) 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-eyebrow::before { content: ''; width: 24px; height: 1.5px; background: var(--accent); }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+
+  .hero-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 1rem;
+  }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1.5rem, 5vw, 4rem) 2rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .search-wrap {
+    position: relative;
+    max-width: 420px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 40px;
+    padding: 10px 20px 10px 42px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,64,26,0.12);
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--border) 40%, transparent 100%);
+    margin-bottom: 3rem;
+  }
+
+  /* ── GRID ── */
+  .blogs-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1.5rem, 5vw, 4rem) 5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.75rem;
+  }
+
+  /* ── CARD ── */
+  .blog-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+  }
+  .blog-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+  .blog-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+  .blog-card:hover::before { transform: scaleX(1); }
+
+  .card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
+  .card-index {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .card-content {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--muted);
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .card-date { font-size: 0.75rem; color: var(--muted); }
+  .card-actions { display: flex; gap: 6px; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem clamp(1.5rem, 5vw, 4rem);
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+  .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.5; }
+  .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.75rem; margin-bottom: 0.5rem; }
+  .empty-state p { color: var(--muted); margin-bottom: 1.5rem; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,14,13,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: 0 20px 60px rgba(15,14,13,0.25);
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s ease, opacity 0.25s;
+    opacity: 0;
+  }
+  .modal-overlay.active .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+  .modal-header {
+    padding: 1.5rem 1.75rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 1.25rem;
+    padding: 4px; transition: color 0.2s;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--ink); }
+
+  .modal-body { padding: 1.5rem 1.75rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-label { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .form-input, .form-textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: none;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,64,26,0.1);
+  }
+  .form-textarea { min-height: 120px; }
+  .char-count { font-size: 0.72rem; color: var(--muted); text-align: right; margin-top: 2px; }
+  .char-count.warn { color: var(--accent); }
+
+  .modal-footer {
+    padding: 1rem 1.75rem 1.5rem;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* ── VIEW MODAL ── */
+  .view-content {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .view-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-text { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(15,14,13,0.25);
+    animation: toastIn 0.3s ease both;
+    min-width: 240px;
+  }
+  .toast.success { background: #1d4d2a; }
+  .toast.error { background: #7a1c10; }
+  .toast-icon { font-size: 1rem; }
+
+  /* ── LOADING ── */
+  .loading {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem clamp(1.5rem, 5vw, 4rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .spinner {
+    width: 22px; height: 22px;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateX(20px); }
+  }
+
+  /* Staggered card animation */
+  .blog-card:nth-child(1)  { animation-delay: 0.05s; }
+  .blog-card:nth-child(2)  { animation-delay: 0.10s; }
+  .blog-card:nth-child(3)  { animation-delay: 0.15s; }
+  .blog-card:nth-child(4)  { animation-delay: 0.20s; }
+  .blog-card:nth-child(5)  { animation-delay: 0.25s; }
+  .blog-card:nth-child(6)  { animation-delay: 0.30s; }
+  .blog-card:nth-child(7)  { animation-delay: 0.35s; }
+  .blog-card:nth-child(8)  { animation-delay: 0.40s; }
+  .blog-card:nth-child(9)  { animation-delay: 0.45s; }
+
+  @media (max-width: 640px) {
+    .blogs-grid { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Blog<span>.</span></div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="openCreateModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Yangi blog
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Shaxsiy jurnal</div>
+    <h1>Fikrlar,<br><em>g'oyalar</em> va<br>hikoyalar</h1>
+    <p class="hero-count" id="hero-count">Yuklanmoqda...</p>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-input" placeholder="Blog qidirish..." oninput="filterBlogs(this.value)"/>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider"></div>
+
+<!-- MAIN CONTENT -->
+<main id="main-content"></main>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── MODALS ── -->
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-overlay" id="form-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="form-modal-title">Yangi blog</h2>
+      <button class="modal-close" onclick="closeModal('form-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Sarlavha</label>
+        <input class="form-input" id="form-title" type="text" maxlength="100" placeholder="Blog sarlavhasi..." oninput="updateCount('form-title','count-title',100)"/>
+        <div class="char-count" id="count-title">0 / 100</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mazmun</label>
+        <textarea class="form-textarea" id="form-content" maxlength="1000" placeholder="Blog matni..." oninput="updateCount('form-content','count-content',1000)"></textarea>
+        <div class="char-count" id="count-content">0 / 1000</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('form-modal')">Bekor</button>
+      <button class="btn btn-primary" id="form-submit-btn" onclick="submitForm()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="view-title"></h2>
+      <button class="modal-close" onclick="closeModal('view-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="view-content" id="view-content"></p>
+      <div class="view-meta" id="view-meta"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('view-modal')">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">O'chirish</h2>
+      <button class="modal-close" onclick="closeModal('confirm-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text">Ushbu blogni o'chirishni xohlaysizmi? Bu amalni qaytarib bo'lmaydi.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Bekor</button>
+      <button class="btn btn-danger" id="confirm-delete-btn" onclick="confirmDelete()">O'chirish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000/api/blogs';
+let allBlogs = [];
+let editingId = null;
+let deletingId = null;
+
+// ── FETCH ──
+async function fetchBlogs() {
+  showLoading();
+  try {
+    const res = await fetch(`${API}/`);
+    if (res.status === 404) { allBlogs = []; renderBlogs([]); return; }
+    if (!res.ok) throw new Error();
+    allBlogs = await res.json();
+    updateHeroCount(allBlogs.length);
+    renderBlogs(allBlogs);
+  } catch { showError(); }
+}
+
+function showLoading() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      Yuklanmoqda...
+    </div>`;
+}
+
+function showError() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">⚠️</div>
+      <h3>Xatolik yuz berdi</h3>
+      <p>Server bilan bog'lanishda muammo. Backend ishlab turibdimi?</p>
+      <button class="btn btn-primary" onclick="fetchBlogs()">Qayta urinish</button>
+    </div>`;
+}
+
+function updateHeroCount(n) {
+  document.getElementById('hero-count').textContent =
+    n === 0 ? 'Hozircha blog yo\'q' : `${n} ta blog maqola`;
+}
+
+// ── RENDER ──
+function renderBlogs(blogs) {
+  const container = document.getElementById('main-content');
+  if (!blogs.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>Blog topilmadi</h3>
+        <p>Birinchi blogingizni yarating!</p>
+        <button class="btn btn-primary" onclick="openCreateModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Yangi blog
+        </button>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="blogs-grid">${blogs.map((b, i) => `
+    <article class="blog-card">
+      <div class="card-body">
+        <div class="card-index"># ${String(b.id).padStart(3,'0')}</div>
+        <h2 class="card-title">${esc(b.title)}</h2>
+        <p class="card-content">${esc(b.content)}</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">${formatDate(b.create_time)}</span>
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="viewBlog(${b.id})">Ko'rish</button>
+          <button class="btn btn-edit btn-sm" onclick="openEditModal(${b.id})">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${b.id})">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>`).join('')}</div>`;
+}
+
+// ── SEARCH ──
+function filterBlogs(q) {
+  const filtered = q
+    ? allBlogs.filter(b => b.title.toLowerCase().includes(q.toLowerCase()) || b.content.toLowerCase().includes(q.toLowerCase()))
+    : allBlogs;
+  updateHeroCount(filtered.length);
+  renderBlogs(filtered);
+}
+
+// ── VIEW ──
+async function viewBlog(id) {
+  try {
+    const res = await fetch(`${API}/id/${id}`);
+    if (!res.ok) throw new Error();
+    const b = await res.json();
+    document.getElementById('view-title').textContent = b.title;
+    document.getElementById('view-content').textContent = b.content;
+    document.getElementById('view-meta').innerHTML = `
+      ID: <strong>#${b.id}</strong> &nbsp;·&nbsp;
+      Sana: <strong>${formatDate(b.create_time)}</strong>`;
+    openModal('view-modal');
+  } catch { toast('Blog yuklanmadi', 'error'); }
+}
+
+// ── CREATE ──
+function openCreateModal() {
+  editingId = null;
+  document.getElementById('form-modal-title').textContent = 'Yangi blog';
+  document.getElementById('form-title').value = '';
+  document.getElementById('form-content').value = '';
+  document.getElementById('form-submit-btn').textContent = 'Saqlash';
+  updateCount('form-title','count-title',100);
+  updateCount('form-content','count-content',1000);
+  openModal('form-modal');
+}
+
+// ── EDIT ──
+async function openEditModal(id) {
+  try {
+    const res = await fetch(`${API}/id/${id}`);
+    if (!res.ok) throw new Error();
+    const b = await res.json();
+    editingId = id;
+    document.getElementById('form-modal-title').textContent = 'Blogni tahrirlash';
+    document.getElementById('form-title').value = b.title;
+    document.getElementById('form-content').value = b.content;
+    document.getElementById('form-submit-btn').textContent = 'Yangilash';
+    updateCount('form-title','count-title',100);
+    updateCount('form-content','count-content',1000);
+    openModal('form-modal');
+  } catch { toast('Blog yuklanmadi', 'error'); }
+}
+
+// ── SUBMIT ──
+async function submitForm() {
+  const title   = document.getElementById('form-title').value.trim();
+  const content = document.getElementById('form-content').value.trim();
+  if (!title)   { toast('Sarlavha kiritilmadi', 'error'); return; }
+  if (!content) { toast('Mazmun kiritilmadi', 'error'); return; }
+
+  const btn = document.getElementById('form-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  try {
+    const url    = editingId ? `${API}/${editingId}` : `${API}/`;
+    const method = editingId ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, content })
+    });
+    if (!res.ok) throw new Error();
+    closeModal('form-modal');
+    toast(editingId ? 'Blog yangilandi ✓' : 'Blog yaratildi ✓', 'success');
+    fetchBlogs();
+  } catch { toast('Xatolik yuz berdi', 'error'); }
+  finally { btn.disabled = false; btn.textContent = editingId ? 'Yangilash' : 'Saqlash'; }
+}
+
+// ── DELETE ──
+function openDeleteModal(id) {
+  deletingId = id;
+  openModal('confirm-modal');
+}
+
+async function confirmDelete() {
+  if (!deletingId) return;
+  const btn = document.getElementById('confirm-delete-btn');
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const res = await fetch(`${API}/${deletingId}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error();
+    closeModal('confirm-modal');
+    toast("Blog o'chirildi", 'success');
+    fetchBlogs();
+  } catch { toast('Xatolik yuz berdi', 'error'); }
+  finally { btn.disabled = false; btn.textContent = "O'chirish"; deletingId = null; }
+}
+
+// ── MODAL HELPERS ──
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('active');
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+});
+
+// ── CHAR COUNT ──
+function updateCount(inputId, countId, max) {
+  const len = document.getElementById(inputId).value.length;
+  const el  = document.getElementById(countId);
+  el.textContent = `${len} / ${max}`;
+  el.classList.toggle('warn', len > max * 0.85);
+}
+
+// ── TOAST ──
+function toast(msg, type = '') {
+  const c = document.getElementById('toast-container');
+  const icons = { success: '✓', error: '✕', '': 'ℹ' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'toastOut 0.3s ease forwards'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ── UTILS ──
+function esc(str) { return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatDate(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('uz-UZ', { year:'numeric', month:'long', day:'numeric' }); }
+  catch { return d; }
+}
+
+// ── INIT ──
+fetchBlogs();
+</script>
+</body>
+</html>

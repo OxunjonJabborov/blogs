@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 
@@ -10,6 +11,9 @@ from routes.blogs import blogs_router
 from routes.authors import authors_router
 
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 app = FastAPI()
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -18,11 +22,11 @@ app.mount(UPLOAD_URL, StaticFiles(directory=UPLOAD_FOLDER), name="uploads")
 
 @app.middleware("http")
 async def log_request(request: Request, call_next):
-    print(f"Request: {request.method} {request.url}")
+    logger.info("Request: %s %s", request.method, request.url)
     start_time = time.time()
     response = await call_next(request)
     end_time = time.time()
-    print(f"Response: {response.status_code}. Time: {end_time - start_time: .2f}s")
+    logger.info("Response: %s. Time: %.2fs", response.status_code, end_time - start_time)
     return response
 
 app.add_middleware(

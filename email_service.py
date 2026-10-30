@@ -1,7 +1,10 @@
+import logging
 import smtplib
 from email.message import EmailMessage
 
 from config import EMAIL_HOST, EMAIL_PASSWORD, EMAIL_PORT, FROM_EMAIL
+
+logger = logging.getLogger(__name__)
 
 
 async def send_welcome_email(email: str):
@@ -15,5 +18,5 @@ async def send_welcome_email(email: str):
         with smtplib.SMTP_SSL(EMAIL_HOST, EMAIL_PORT) as smtp:  # type: ignore
             smtp.login(FROM_EMAIL, EMAIL_PASSWORD)  # type: ignore
             smtp.send_message(message)
-    except Exception as e:
-        print(f"{email} ga xabar yuborishda xatolik yuz berdi: {e}")
+    except Exception:
+        logger.exception("%s ga xabar yuborishda xatolik yuz berdi", email)

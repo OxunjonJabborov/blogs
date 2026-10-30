@@ -19,9 +19,13 @@ if config.config_file_name is not None:
 import os
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from config import DATABASE_URL
 from database import Base
 import models # noqa: F401
 target_metadata = Base.metadata
+
+# Ilova bilan bir xil bazaga ulanish; alembic sinxron ishlaydi, shuning uchun async drayver olib tashlanadi
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("+aiosqlite", ""))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

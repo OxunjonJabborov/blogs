@@ -1,16 +1,19 @@
+import os
 import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from config import UPLOAD_FOLDER
+from config import UPLOAD_FOLDER, UPLOAD_URL
 from routes.blogs import blogs_router
 from routes.authors import authors_router
 
 
 app = FastAPI()
-app.mount("/uploads", StaticFiles(directory=UPLOAD_FOLDER), name="uploads")
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.mount(UPLOAD_URL, StaticFiles(directory=UPLOAD_FOLDER), name="uploads")
 
 
 @app.middleware("http")

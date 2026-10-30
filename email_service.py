@@ -1,14 +1,7 @@
-import os
-from dotenv import load_dotenv
 import smtplib
 from email.message import EmailMessage
 
-load_dotenv()
-
-FROM_EMAIL = os.getenv('FROM_EMAIL')
-EMAIL_PASSWORD = os.getenv('EMAIL_PASSWORD')
-EMAIL_HOST = os.getenv('EMAIL_HOST')
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', 465))
+from config import EMAIL_HOST, EMAIL_PASSWORD, EMAIL_PORT, FROM_EMAIL
 
 
 async def send_welcome_email(email: str):

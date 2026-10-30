@@ -1,12 +1,9 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from enums import Roles
-
 
 class AuthorBase(BaseModel):
     first_name: str = Field(max_length=50, examples=["Ali"])
     last_name: str = Field(max_length=50, examples=["Valiyev"])
-    role: str = Field(default=Roles.USER.value)
 
 
 class AuthorCreate(AuthorBase):
@@ -20,6 +17,7 @@ class AuthorOut(AuthorBase):
 
     id: int
     username: str
+    role: str
     author_avatar: str | None = None
 
 

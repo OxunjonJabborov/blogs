@@ -171,3 +171,11 @@ def test_token_with_non_numeric_subject_is_401(client):
     token = security.create_access_token(data={"sub": "abc"})
     response = client.get("/api/authors/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 401
+
+
+def test_register_cannot_choose_own_role(client):
+    response = client.post("/api/authors/", json={
+        "username": "hacker", "password": "secret123", "email": "h@example.com",
+        "first_name": "H", "last_name": "K", "role": "admin",
+    })
+    assert response.json()["role"] == "user"

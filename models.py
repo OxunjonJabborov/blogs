@@ -4,6 +4,7 @@ from sqlalchemy import DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
+from enums import Roles
 
 
 class Author(Base):
@@ -18,7 +19,7 @@ class Author(Base):
     hashed_password: Mapped[str] = mapped_column(String(length=100))
     phone_number: Mapped[str | None] = mapped_column(String(20), nullable=True)
     author_avatar: Mapped[str | None] = mapped_column(String(length=200), nullable=True)
-    role: Mapped[str] = mapped_column(String(length=50), default="user")
+    role: Mapped[str] = mapped_column(String(length=50), default=Roles.USER.value)
 
     blogs: Mapped[list["Blog"]] = relationship(
         back_populates="author",

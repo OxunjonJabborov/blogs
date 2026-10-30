@@ -1,38 +1,25 @@
-from database import get_db
-from models import Author
-import security
-import jwt
-
-from fastapi.params import Depends
-from fastapi import HTTPException, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession as Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
+import security
+from database import get_db
 from enums import Roles
+from models import Author
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/authors/login")
 
 
-async def get_current_author(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Token yaroqsiz yoki muddati tugagan",
-    )
-    try:
-        payload = jwt.decode(token, security.SECRET_KEY, algorithms=[security.ALGORITHM])
-        author_id: int | None = payload.get("sub")
-        if author_id is None:
-            raise credentials_exception
-
-    except jwt.InvalidTokenError:
-        raise credentials_exception
-
-    author = await db.scalar(select(Author).where(Author.id == int(author_id)))
+async def get_current_author(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
+    author_id = security.decode_access_token(token)
+    author = await db.get(Author, author_id) if author_id is not None else None
 
     if author is None:
-        raise credentials_exception
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token yaroqsiz yoki muddati tugagan",
+        )
     return author
 
 

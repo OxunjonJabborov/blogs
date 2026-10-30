@@ -164,3 +164,10 @@ def test_only_owner_or_admin_can_modify_blog(client):
 
     make_admin("vali")
     assert client.put(f"/api/blogs/{blog_id}", json={"title": "x"}, headers=stranger).status_code == 200
+
+
+def test_token_with_non_numeric_subject_is_401(client):
+    import security
+    token = security.create_access_token(data={"sub": "abc"})
+    response = client.get("/api/authors/me", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401

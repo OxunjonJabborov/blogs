@@ -4,14 +4,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL muhit o'zgaruvchisi aniqlanmagan...")
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "dev-secret-key-change-me-please-32-chars-minimum",
-)
+def _require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"{name} muhit o'zgaruvchisi aniqlanmagan...")
+    return value
+
+
+DATABASE_URL = _require_env("DATABASE_URL")
+SECRET_KEY = _require_env("SECRET_KEY")
 
 FROM_EMAIL = os.getenv('FROM_EMAIL')
 EMAIL_PASSWORD = os.getenv('EMAIL_PASSWORD')

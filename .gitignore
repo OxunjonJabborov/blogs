@@ -207,3 +207,6 @@ marimo/_lsp/
 __marimo__/
 test_db.sqlite3
 uploads/
+
+# Foydalanuvchi yuklagan fayllar
+uploads/

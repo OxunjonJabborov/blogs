@@ -190,3 +190,8 @@ def test_upload_avatar_rejects_non_images(client):
     )
     assert response.status_code == 400
     assert not os.path.exists("uploads/1_avatar.html")
+
+
+def test_register_rejects_invalid_email(client):
+    assert register(client, email="email-emas").status_code == 422
+    assert register(client, email="a" * 95 + "@example.com").status_code == 422

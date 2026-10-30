@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class AuthorBase(BaseModel):
@@ -9,7 +9,7 @@ class AuthorBase(BaseModel):
 class AuthorCreate(AuthorBase):
     username: str = Field(min_length=3, max_length=50, examples=["Ali"])
     password: str = Field(min_length=6, max_length=50)
-    email: str = Field(max_length=100, examples=["ali@example.com"])
+    email: EmailStr = Field(max_length=100, examples=["ali@example.com"])
 
 
 class AuthorOut(AuthorBase):

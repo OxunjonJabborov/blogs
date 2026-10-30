@@ -19,10 +19,15 @@ from schemas.authors import AuthorOut, AuthorCreate, Token
 authors_router = APIRouter(prefix="/api/authors")
 
 
+ALLOWED_AVATAR_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
+
+
 def save_avatar(file: UploadFile, author_id: int) -> str:
     """Faylni diskka yozadi va uning statik URL manzilini qaytaradi."""
     filename = file.filename or ""
-    file_extension = filename.rsplit(".", 1)[-1] if "." in filename else "bin"
+    file_extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    if file_extension not in ALLOWED_AVATAR_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Avatar faqat rasm bo'lishi mumkin (jpg, png, gif, webp)")
     avatar_name = f"{author_id}_avatar.{file_extension}"
     with open(f"{UPLOAD_FOLDER}/{avatar_name}", "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)

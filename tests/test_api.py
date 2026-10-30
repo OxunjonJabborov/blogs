@@ -179,3 +179,14 @@ def test_register_cannot_choose_own_role(client):
         "first_name": "H", "last_name": "K", "role": "admin",
     })
     assert response.json()["role"] == "user"
+
+
+def test_upload_avatar_rejects_non_images(client):
+    register(client)
+    response = client.post(
+        "/api/authors/upload_avatar/",
+        files={"file": ("xss.html", b"<script>alert(1)</script>", "text/html")},
+        headers=login(client),
+    )
+    assert response.status_code == 400
+    assert not os.path.exists("uploads/1_avatar.html")

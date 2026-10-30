@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession as Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Depends, HTTPException, APIRouter
 
 from enums import Roles
@@ -11,13 +11,20 @@ from schemas.blogs import BlogCreate, BlogOut, BlogUpdate
 blogs_router = APIRouter(prefix="/api/blogs")
 
 
+async def get_blog_or_404(db: AsyncSession, blog_id: int) -> Blog:
+    blog = await db.get(Blog, blog_id)
+    if not blog:
+        raise HTTPException(status_code=404, detail=f"{blog_id} raqamli blog topilmadi...")
+    return blog
+
+
 def ensure_blog_owner_or_admin(blog: Blog, author: Author) -> None:
     if blog.author_id != author.id and author.role != Roles.ADMIN.value:
         raise HTTPException(status_code=403, detail="Bu blogni o'zgartirishga ruxsat yo'q")
 
 
 @blogs_router.post("/", response_model=BlogOut)
-async def create_blog(blog_in: BlogCreate, db: Session = Depends(get_db), author: Author = Depends(get_current_author)):
+async def create_blog(blog_in: BlogCreate, db: AsyncSession = Depends(get_db), author: Author = Depends(get_current_author)):
     blog = Blog(**blog_in.model_dump(), author_id=author.id)
     db.add(blog)
     await db.commit()
@@ -28,15 +35,10 @@ async def create_blog(blog_in: BlogCreate, db: Session = Depends(get_db), author
 @blogs_router.delete("/{blog_id}")
 async def delete_blog(
     blog_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     author: Author = Depends(get_current_author),
 ):
-    stmt = select(Blog).where(Blog.id == blog_id)
-    blog = await db.scalar(stmt)
-
-    if not blog:
-        raise HTTPException(status_code=404, detail=f"{blog_id} raqamli blog topilmadi...")
-
+    blog = await get_blog_or_404(db, blog_id)
     ensure_blog_owner_or_admin(blog, author)
     await db.delete(blog)
     await db.commit()
@@ -48,15 +50,10 @@ async def delete_blog(
 async def update_blog(
     blog_id: int,
     blog_in: BlogUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     author: Author = Depends(get_current_author),
 ):
-    stmt = select(Blog).where(Blog.id == blog_id)
-    blog = await db.scalar(stmt)
-
-    if not blog:
-        raise HTTPException(status_code=404, detail=f"{blog_id} raqamli blog topilmadi...")
-
+    blog = await get_blog_or_404(db, blog_id)
     ensure_blog_owner_or_admin(blog, author)
     update_data = blog_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -70,25 +67,19 @@ async def update_blog(
 
 
 @blogs_router.get("/", response_model=list[BlogOut])
-async def get_blogs(db: Session = Depends(get_db)):
+async def get_blogs(db: AsyncSession = Depends(get_db)):
     stmt = select(Blog)
     result = await db.scalars(stmt)
     return result.all()
 
 
 @blogs_router.get("/id/{blog_id}", response_model=BlogOut)
-async def get_blog(blog_id: int, db: Session = Depends(get_db)):
-    stmt = select(Blog).where(Blog.id == blog_id)
-    blog = await db.scalar(stmt)
-
-    if not blog:
-        raise HTTPException(status_code=404, detail=f"{blog_id} raqamli blog topilmadi...")
-
-    return blog
+async def get_blog(blog_id: int, db: AsyncSession = Depends(get_db)):
+    return await get_blog_or_404(db, blog_id)
 
 
 @blogs_router.get("/title/{blog_title}", response_model=BlogOut)
-async def find_blog_by_title(blog_title: str, db: Session = Depends(get_db)):
+async def find_blog_by_title(blog_title: str, db: AsyncSession = Depends(get_db)):
     stmt = select(Blog).where(Blog.title.ilike(f"%{blog_title}%"))
     blog = await db.scalar(stmt)
 
